@@ -18,7 +18,7 @@ class RouteResponse(BaseModel):
 
 
 async def fetch_route(request: RouteRequest) -> RouteResponse:
-    base_url = os.getenv("OSRM_BASE_URL", "http://localhost:5000").rstrip("/")
+    base_url = os.getenv("OSRM_BASE_URL", "https://router.project-osrm.org").rstrip("/")
     if len(request.coordinates) < 2:
         return RouteResponse(path=[])
 
@@ -28,7 +28,7 @@ async def fetch_route(request: RouteRequest) -> RouteResponse:
     url = f"{base_url}/route/v1/driving/{coordinates}"
 
     try:
-        async with httpx.AsyncClient(timeout=10) as client:
+        async with httpx.AsyncClient(timeout=10, headers={"User-Agent": "nurse-automation"}) as client:
             response = await client.get(
                 url, params={"overview": "full", "geometries": "geojson"}
             )
