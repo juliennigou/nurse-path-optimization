@@ -20,19 +20,20 @@ body {
 }
 
 .container {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 48px 24px;
+  max-width: none;
+  margin: 0;
+  padding: 32px;
 }
 
 .app-layout {
-  max-width: 1200px;
+  max-width: none;
 }
 
 .app-shell {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
   gap: 32px;
+  min-height: calc(100vh - 64px);
   align-items: start;
 }
 
