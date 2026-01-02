@@ -50,6 +50,7 @@ export default function HomePage() {
   const [result, setResult] = useState<string>("");
   const [routeData, setRouteData] = useState<RoutePoint[]>([]);
   const [routePath, setRoutePath] = useState<[number, number][]>([]);
+  const [routeError, setRouteError] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
@@ -62,6 +63,7 @@ export default function HomePage() {
     setResult("");
     setRouteData([]);
     setRoutePath([]);
+    setRouteError("");
 
     let parsedPayload: unknown;
     try {
@@ -120,9 +122,13 @@ export default function HomePage() {
               if (Array.isArray(routeBody.path)) {
                 setRoutePath(routeBody.path);
               }
+            } else {
+              const routeBody = await routeResponse.json();
+              setRouteError(routeBody.detail ?? "Routing provider unavailable.");
             }
           } catch {
             setRoutePath([]);
+            setRouteError("Routing provider unavailable.");
           }
         }
       }
@@ -186,6 +192,7 @@ export default function HomePage() {
         {routeData.length === 0 ? (
           <p className="muted">Add coordinates to see the route map.</p>
         ) : null}
+        {routeError ? <p className="error">{routeError}</p> : null}
       </div>
       <div className="panel">
         <h2>API connection</h2>

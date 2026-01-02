@@ -1,8 +1,11 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
 
 from app.services.optimizer import OptimizationRequest, OptimizationResult, optimize_visits
 from app.services.routing import RouteRequest, RouteResponse, fetch_route
+
+load_dotenv()
 
 app = FastAPI(title="Nurse Automation API")
 
@@ -32,5 +35,5 @@ def optimize_routes(payload: OptimizationRequest) -> OptimizationResult:
 async def route_path(payload: RouteRequest) -> RouteResponse:
     try:
         return await fetch_route(payload)
-    except Exception as error:
-        raise HTTPException(status_code=502, detail="routing provider unavailable") from error
+    except RuntimeError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error

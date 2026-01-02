@@ -27,10 +27,19 @@ async def fetch_route(request: RouteRequest) -> RouteResponse:
     )
     url = f"{base_url}/route/v1/driving/{coordinates}"
 
-    async with httpx.AsyncClient(timeout=10) as client:
-        response = await client.get(url, params={"overview": "full", "geometries": "geojson"})
-        response.raise_for_status()
-        data = response.json()
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(
+                url, params={"overview": "full", "geometries": "geojson"}
+            )
+            response.raise_for_status()
+            data = response.json()
+    except httpx.HTTPStatusError as error:
+        raise RuntimeError(
+            f"routing provider error: {error.response.status_code} {error.response.text}"
+        ) from error
+    except httpx.RequestError as error:
+        raise RuntimeError(f"routing provider request failed: {error}") from error
 
     geometry = data["routes"][0]["geometry"]["coordinates"]
     path = [(lat, lon) for lon, lat in geometry]
