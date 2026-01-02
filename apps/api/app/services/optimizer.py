@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Awaitable, Callable, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -48,6 +48,9 @@ class OptimizationResult(BaseModel):
     unassigned: list[Visit]
 
 
+TravelTimeProvider = Callable[[Visit, Visit], Awaitable[int | None]]
+
+
 def resolve_window(visit: Visit) -> tuple[int, int] | None:
     if visit.time_window == "morning":
         return 8 * 60, 12 * 60
@@ -58,12 +61,22 @@ def resolve_window(visit: Visit) -> tuple[int, int] | None:
     return None
 
 
-def optimize_visits(visits: list[Visit]) -> OptimizationResult:
+async def optimize_visits(
+    visits: list[Visit],
+    travel_time_provider: TravelTimeProvider | None = None
+) -> OptimizationResult:
     current_time = 8 * 60
     scheduled: list[ScheduledVisit] = []
     unassigned: list[Visit] = []
+    total_travel_minutes = 0
+    previous_visit: Visit | None = None
 
     for visit in visits:
+        if previous_visit and travel_time_provider:
+            travel_minutes = await travel_time_provider(previous_visit, visit)
+            if travel_minutes is not None:
+                current_time += travel_minutes
+                total_travel_minutes += travel_minutes
         window = resolve_window(visit)
         start_time = current_time
         if window:
@@ -77,11 +90,13 @@ def optimize_visits(visits: list[Visit]) -> OptimizationResult:
             ScheduledVisit(visit=visit, start_minute=start_time, end_minute=end_time)
         )
         current_time = end_time
+        previous_visit = visit
 
     if visits and len(unassigned) == len(visits):
         raise ValueError("no feasible visits")
 
     total_minutes = sum(item.visit.service_minutes for item in scheduled)
+    total_minutes += total_travel_minutes
     routes = []
     if scheduled:
         routes.append(Route(nurse_id="nurse-1", stops=scheduled, total_minutes=total_minutes))

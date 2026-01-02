@@ -224,6 +224,10 @@ export default function HomePage() {
           Backend target: <strong>{apiBaseUrl}</strong>. Set
           <code>NEXT_PUBLIC_API_BASE_URL</code> to point to another server.
         </p>
+        <p className="muted">
+          Add <code>TOMTOM_API_KEY</code> in your backend environment to enable
+          traffic-aware travel times.
+        </p>
       </div>
     </section>
   );
