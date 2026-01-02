@@ -4,38 +4,107 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 
 const defaultPayload = {
-  visits: [
-    {
-      id: "visit-1",
-      patient_name: "Alex Martin",
-      address: "12 Rue de Rivoli, Paris",
-      latitude: 48.8556,
-      longitude: 2.3609,
-      service_minutes: 60,
-      time_window: "morning"
-    },
-    {
-      id: "visit-2",
-      patient_name: "Sam Lee",
-      address: "5 Avenue Anatole, Paris",
-      latitude: 48.8584,
-      longitude: 2.2945,
-      service_minutes: 45,
-      time_window: "fixed",
-      window_start: 14 * 60,
-      window_end: 15 * 60
-    },
-    {
-      id: "visit-3",
-      patient_name: "Jamie Dubois",
-      address: "10 Boulevard Haussmann, Paris",
-      latitude: 48.8738,
-      longitude: 2.3318,
-      service_minutes: 30,
-      time_window: "afternoon"
-    }
-  ]
-};
+    visits: [
+      {
+        "id": "visit-1",
+        "patient_name": "Camille Bernard",
+        "address": "3 Rue de l'Aiguillonne, 33680 Lacanau (Lacanau-Ville)",
+        "latitude": 44.97879,
+        "longitude": -1.07362,
+        "service_minutes": 45,
+        "time_window": "morning"
+      },
+      {
+        "id": "visit-2",
+        "patient_name": "Nicolas Moreau",
+        "address": "27 Avenue de la Libération, 33680 Lacanau (Lacanau-Ville)",
+        "latitude": 44.9781182,
+        "longitude": -1.0765063,
+        "service_minutes": 60,
+        "time_window": "fixed",
+        "window_start": 600,
+        "window_end": 660
+      },
+      {
+        "id": "visit-3",
+        "patient_name": "Sarah Lemoine",
+        "address": "11 Avenue de la Libération, 33680 Lacanau (Lacanau-Ville)",
+        "latitude": 44.9784091,
+        "longitude": -1.0785704,
+        "service_minutes": 30,
+        "time_window": "fixed",
+        "window_start": 540,
+        "window_end": 570
+      },
+      {
+        "id": "visit-4",
+        "patient_name": "Julien Faure",
+        "address": "31 Avenue de la Libération, 33680 Lacanau (Lacanau-Ville)",
+        "latitude": 44.983333,
+        "longitude": -1.079,
+        "service_minutes": 50,
+        "time_window": "afternoon"
+      },
+      {
+        "id": "visit-5",
+        "patient_name": "Manon Dubreuil",
+        "address": "Gare de Lacanau-ville, 33680 Lacanau (Lacanau-Ville)",
+        "latitude": 44.977991,
+        "longitude": -1.080938,
+        "service_minutes": 40,
+        "time_window": "morning"
+      },
+      {
+        "id": "visit-6",
+        "patient_name": "Thomas Girard",
+        "address": "2 Place de l'Europe, 33680 Lacanau-Océan",
+        "latitude": 45.001393,
+        "longitude": -1.196312,
+        "service_minutes": 45,
+        "time_window": "fixed",
+        "window_start": 780,
+        "window_end": 825
+      },
+      {
+        "id": "visit-7",
+        "patient_name": "Lina Rousseau",
+        "address": "15 Avenue de l'Europe, 33680 Lacanau-Océan",
+        "latitude": 45.0018866,
+        "longitude": -1.1956574,
+        "service_minutes": 30,
+        "time_window": "morning"
+      },
+      {
+        "id": "visit-8",
+        "patient_name": "Paul Nguyen",
+        "address": "4 Avenue du Cantabria, 33680 Lacanau-Océan",
+        "latitude": 45.0075708,
+        "longitude": -1.1949723,
+        "service_minutes": 60,
+        "time_window": "afternoon"
+      },
+      {
+        "id": "visit-9",
+        "patient_name": "Chloé Perez",
+        "address": "Plage Centrale, 33680 Lacanau-Océan",
+        "latitude": 45.0015304,
+        "longitude": -1.2024846,
+        "service_minutes": 30,
+        "time_window": "fixed",
+        "window_start": 900,
+        "window_end": 930
+      },
+      {
+        "id": "visit-10",
+        "patient_name": "Antoine Marchand",
+        "address": "Allée de Sauviels (Le Huga), 33680 Lacanau",
+        "latitude": 45.0086971,
+        "longitude": -1.166918,
+        "service_minutes": 75,
+        "time_window": "afternoon"
+      },
+    ]
+  };
 
 type RoutePoint = {
   id: string;
@@ -55,8 +124,6 @@ export default function HomePage() {
   const [payload, setPayload] = useState(
     JSON.stringify(defaultPayload, null, 2)
   );
-  const [result, setResult] = useState<string>("");
-  const [debug, setDebug] = useState<string>("");
   const [routeData, setRouteData] = useState<RoutePoint[]>([]);
   const [routePath, setRoutePath] = useState<[number, number][]>([]);
   const [routeError, setRouteError] = useState<string>("");
@@ -71,8 +138,6 @@ export default function HomePage() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
-    setResult("");
-    setDebug("");
     setRouteData([]);
     setRoutePath([]);
     setRouteError("");
@@ -98,8 +163,6 @@ export default function HomePage() {
       if (!response.ok) {
         setError(body.detail ?? "Optimization failed.");
       } else {
-        setResult(JSON.stringify(body, null, 2));
-        setDebug(JSON.stringify({ optimize: body }, null, 2));
         setTrafficStatus(body.traffic_status ?? "");
         setTrafficProvider(body.traffic_provider ?? "");
         const points = (body.routes?.[0]?.stops ?? []).map(
@@ -148,17 +211,6 @@ export default function HomePage() {
               })
             });
             const routeBody = await routeResponse.json();
-            setDebug((prev) => {
-              if (!prev) {
-                return JSON.stringify({ route: routeBody }, null, 2);
-              }
-              try {
-                const parsed = JSON.parse(prev);
-                return JSON.stringify({ ...parsed, route: routeBody }, null, 2);
-              } catch {
-                return JSON.stringify({ route: routeBody }, null, 2);
-              }
-            });
             if (routeResponse.ok) {
               if (Array.isArray(routeBody.path)) {
                 setRoutePath(routeBody.path);
@@ -280,12 +332,6 @@ export default function HomePage() {
             {loading ? "Optimizing..." : "Run optimization"}
           </button>
           {error ? <p className="error">{error}</p> : null}
-          {result ? (
-            <div className="result">
-              <h2>Optimization result</h2>
-              <pre>{result}</pre>
-            </div>
-          ) : null}
         </form>
         <div className="panel stack">
           <h2>Route map</h2>
@@ -334,14 +380,6 @@ export default function HomePage() {
             <code>TRAFFIC_API_KEY</code> in the backend to enable traffic-aware
             travel times.
           </p>
-        </div>
-        <div className="panel stack">
-          <h2>Debug details</h2>
-          {debug ? (
-            <pre>{debug}</pre>
-          ) : (
-            <p className="muted">Run optimization to see debug output.</p>
-          )}
         </div>
       </main>
     </div>
