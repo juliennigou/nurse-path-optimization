@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { MapContainer, Marker, Polyline, Popup, TileLayer } from "react-leaflet";
+import L from "leaflet";
 
 const defaultPayload = {
   visits: [
@@ -8,6 +10,8 @@ const defaultPayload = {
       id: "visit-1",
       patient_name: "Alex Martin",
       address: "12 Rue de Rivoli, Paris",
+      latitude: 48.8556,
+      longitude: 2.3609,
       service_minutes: 60,
       time_window: "morning"
     },
@@ -15,6 +19,8 @@ const defaultPayload = {
       id: "visit-2",
       patient_name: "Sam Lee",
       address: "5 Avenue Anatole, Paris",
+      latitude: 48.8584,
+      longitude: 2.2945,
       service_minutes: 45,
       time_window: "fixed",
       window_start: 14 * 60,
@@ -23,11 +29,14 @@ const defaultPayload = {
   ]
 };
 
+type RoutePoint = { id: string; label: string; lat: number; lng: number };
+
 export default function HomePage() {
   const [payload, setPayload] = useState(
     JSON.stringify(defaultPayload, null, 2)
   );
   const [result, setResult] = useState<string>("");
+  const [routeData, setRouteData] = useState<RoutePoint[]>([]);
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
@@ -38,11 +47,12 @@ export default function HomePage() {
     event.preventDefault();
     setError("");
     setResult("");
+    setRouteData([]);
 
     let parsedPayload: unknown;
     try {
       parsedPayload = JSON.parse(payload);
-    } catch (parseError) {
+    } catch {
       setError("Payload must be valid JSON.");
       return;
     }
@@ -59,6 +69,26 @@ export default function HomePage() {
         setError(body.detail ?? "Optimization failed.");
       } else {
         setResult(JSON.stringify(body, null, 2));
+        const points = (body.routes?.[0]?.stops ?? []).map(
+          (stop: any): RoutePoint | null => {
+            const visit = stop.visit ?? stop;
+            const lat = visit.latitude ?? visit.lat;
+            const lng = visit.longitude ?? visit.lng;
+            if (typeof lat !== "number" || typeof lng !== "number") {
+              return null;
+            }
+            return {
+              id: visit.id ?? "unknown",
+              label: visit.patient_name ?? "Visit",
+              lat,
+              lng
+            };
+          }
+        );
+        const filteredPoints = points.filter(
+          (point): point is RoutePoint => Boolean(point)
+        );
+        setRouteData(filteredPoints);
       }
     } catch (requestError) {
       setError("Unable to reach the API. Check the backend server.");
@@ -66,6 +96,18 @@ export default function HomePage() {
       setLoading(false);
     }
   };
+
+  const mapCenter = useMemo(() => {
+    if (routeData.length > 0) {
+      return [routeData[0].lat, routeData[0].lng] as [number, number];
+    }
+    return [48.8566, 2.3522] as [number, number];
+  }, [routeData]);
+
+  const polyline = routeData.map((point) => [point.lat, point.lng]) as [
+    number,
+    number
+  ][];
 
   return (
     <section className="stack">
@@ -98,6 +140,31 @@ export default function HomePage() {
           </div>
         ) : null}
       </form>
+      <div className="panel stack">
+        <h2>Route map</h2>
+        <div className="map">
+          <MapContainer center={mapCenter} zoom={12} scrollWheelZoom={false}>
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            {routeData.map((point) => (
+              <Marker
+                key={point.id}
+                position={[point.lat, point.lng]}
+              >
+                <Popup>{point.label}</Popup>
+              </Marker>
+            ))}
+            {polyline.length > 1 ? (
+              <Polyline positions={polyline} color="#3f5efb" />
+            ) : null}
+          </MapContainer>
+        </div>
+        {routeData.length === 0 ? (
+          <p className="muted">Add coordinates to see the route map.</p>
+        ) : null}
+      </div>
       <div className="panel">
         <h2>API connection</h2>
         <p>
@@ -108,3 +175,9 @@ export default function HomePage() {
     </section>
   );
 }
+
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png"
+});

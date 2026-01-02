@@ -10,6 +10,8 @@ class Visit(BaseModel):
     id: str
     patient_name: str
     address: str
+    latitude: float | None = None
+    longitude: float | None = None
     service_minutes: int = Field(gt=0)
     time_window: TimeWindow | None = None
     window_start: int | None = None
