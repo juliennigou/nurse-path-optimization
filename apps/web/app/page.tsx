@@ -124,6 +124,7 @@ export default function HomePage() {
   const [payload, setPayload] = useState(
     JSON.stringify(defaultPayload, null, 2)
   );
+  const [sidebarWindow, setSidebarWindow] = useState("morning");
   const [routeData, setRouteData] = useState<RoutePoint[]>([]);
   const [routePath, setRoutePath] = useState<[number, number][]>([]);
   const [routeError, setRouteError] = useState<string>("");
@@ -271,28 +272,34 @@ export default function HomePage() {
           </div>
           <div className="field-row">
             <div className="field">
-              <label htmlFor="patient-lat">Latitude</label>
-              <input id="patient-lat" placeholder="48.8556" />
-            </div>
-            <div className="field">
-              <label htmlFor="patient-lng">Longitude</label>
-              <input id="patient-lng" placeholder="2.3609" />
-            </div>
-          </div>
-          <div className="field-row">
-            <div className="field">
               <label htmlFor="patient-service">Service (min)</label>
               <input id="patient-service" placeholder="45" />
             </div>
             <div className="field">
               <label htmlFor="patient-window">Time window</label>
-              <select id="patient-window" defaultValue="morning">
+              <select
+                id="patient-window"
+                value={sidebarWindow}
+                onChange={(event) => setSidebarWindow(event.target.value)}
+              >
                 <option value="morning">Morning</option>
                 <option value="afternoon">Afternoon</option>
                 <option value="fixed">Fixed</option>
               </select>
             </div>
           </div>
+          {sidebarWindow === "fixed" ? (
+            <div className="field-row">
+              <div className="field">
+                <label htmlFor="patient-start">Start time</label>
+                <input id="patient-start" type="time" />
+              </div>
+              <div className="field">
+                <label htmlFor="patient-end">End time</label>
+                <input id="patient-end" type="time" />
+              </div>
+            </div>
+          ) : null}
           <button className="btn-outline" type="button">
             Add patient
           </button>
