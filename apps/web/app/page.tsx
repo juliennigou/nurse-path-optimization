@@ -60,6 +60,8 @@ export default function HomePage() {
   const [routeData, setRouteData] = useState<RoutePoint[]>([]);
   const [routePath, setRoutePath] = useState<[number, number][]>([]);
   const [routeError, setRouteError] = useState<string>("");
+  const [trafficStatus, setTrafficStatus] = useState<string>("");
+  const [trafficProvider, setTrafficProvider] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
@@ -74,6 +76,8 @@ export default function HomePage() {
     setRouteData([]);
     setRoutePath([]);
     setRouteError("");
+    setTrafficStatus("");
+    setTrafficProvider("");
 
     let parsedPayload: unknown;
     try {
@@ -96,6 +100,8 @@ export default function HomePage() {
       } else {
         setResult(JSON.stringify(body, null, 2));
         setDebug(JSON.stringify({ optimize: body }, null, 2));
+        setTrafficStatus(body.traffic_status ?? "");
+        setTrafficProvider(body.traffic_provider ?? "");
         const points = (body.routes?.[0]?.stops ?? []).map(
           (stop: any, index: number): RoutePoint | null => {
             const visit = stop.visit ?? stop;
@@ -223,6 +229,12 @@ export default function HomePage() {
         <div className="map">
           <RouteMap center={mapCenter} points={routeData} polyline={polyline} />
         </div>
+        {trafficStatus ? (
+          <p className="muted">
+            Traffic: {trafficStatus}
+            {trafficProvider ? ` (${trafficProvider})` : ""}
+          </p>
+        ) : null}
         {routeData.length === 0 ? (
           <p className="muted">Add coordinates to see the route map.</p>
         ) : null}

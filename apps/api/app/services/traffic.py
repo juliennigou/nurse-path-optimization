@@ -14,6 +14,8 @@ def build_traffic_provider(provider: str, api_key: str | None) -> TravelTimeProv
         return None
 
     normalized = provider.lower()
+    if normalized in {"none", "off", "disabled"}:
+        return None
     if normalized == "tomtom":
         return lambda origin, destination: tomtom_travel_time_minutes(
             origin, destination, api_key

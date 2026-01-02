@@ -47,6 +47,8 @@ class OptimizationRequest(BaseModel):
 class OptimizationResult(BaseModel):
     routes: list[Route]
     unassigned: list[Visit]
+    traffic_provider: str | None = None
+    traffic_status: str | None = None
 
 
 TravelTimeProvider = Callable[[Visit, Visit], Awaitable[int | None]]

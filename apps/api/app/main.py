@@ -30,13 +30,29 @@ def health_check() -> dict:
 async def optimize_routes(payload: OptimizationRequest) -> OptimizationResult:
     provider_name = os.getenv("TRAFFIC_PROVIDER", "tomtom")
     api_key = os.getenv("TRAFFIC_API_KEY")
-    if not api_key and provider_name.lower() == "tomtom":
+    if api_key:
+        api_key = api_key.strip()
+    provider_name = provider_name.strip().lower()
+    if not api_key and provider_name == "tomtom":
         api_key = os.getenv("TOMTOM_API_KEY")
-    if not api_key and provider_name.lower() == "google":
+    if not api_key and provider_name == "google":
         api_key = os.getenv("GOOGLE_MAPS_API_KEY") or os.getenv("GOOGLE_API_KEY")
     try:
+        traffic_status = "disabled"
         provider = build_traffic_provider(provider_name, api_key)
-        return await optimize_visits(payload.visits, provider)
+        if provider:
+            traffic_status = "enabled"
+        elif provider_name in {"tomtom", "google"}:
+            traffic_status = "missing_key"
+        elif provider_name not in {"tomtom", "google", "none", "off", "disabled"}:
+            traffic_status = "unsupported_provider"
+        result = await optimize_visits(payload.visits, provider)
+        return result.model_copy(
+            update={
+                "traffic_provider": provider_name if provider else None,
+                "traffic_status": traffic_status
+            }
+        )
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
     except RuntimeError as error:
