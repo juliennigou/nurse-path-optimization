@@ -112,6 +112,11 @@ h1 {
   font-weight: 700;
   border: 1px solid #d6d6e4;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+  white-space: nowrap;
+}
+
+.leg-marker {
+  transform: translate(-50%, -50%);
 }
 
 .route-list {
