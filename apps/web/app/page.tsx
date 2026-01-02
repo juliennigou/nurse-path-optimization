@@ -24,6 +24,15 @@ const defaultPayload = {
       time_window: "fixed",
       window_start: 14 * 60,
       window_end: 15 * 60
+    },
+    {
+      id: "visit-3",
+      patient_name: "Jamie Dubois",
+      address: "10 Boulevard Haussmann, Paris",
+      latitude: 48.8738,
+      longitude: 2.3318,
+      service_minutes: 30,
+      time_window: "afternoon"
     }
   ]
 };
@@ -40,6 +49,7 @@ export default function HomePage() {
   );
   const [result, setResult] = useState<string>("");
   const [routeData, setRouteData] = useState<RoutePoint[]>([]);
+  const [routePath, setRoutePath] = useState<[number, number][]>([]);
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
@@ -51,6 +61,7 @@ export default function HomePage() {
     setError("");
     setResult("");
     setRouteData([]);
+    setRoutePath([]);
 
     let parsedPayload: unknown;
     try {
@@ -92,6 +103,28 @@ export default function HomePage() {
           (point): point is RoutePoint => Boolean(point)
         );
         setRouteData(filteredPoints);
+        if (filteredPoints.length > 1) {
+          try {
+            const routeResponse = await fetch(`${apiBaseUrl}/route`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                coordinates: filteredPoints.map((point) => ({
+                  latitude: point.lat,
+                  longitude: point.lng
+                }))
+              })
+            });
+            if (routeResponse.ok) {
+              const routeBody = await routeResponse.json();
+              if (Array.isArray(routeBody.path)) {
+                setRoutePath(routeBody.path);
+              }
+            }
+          } catch {
+            setRoutePath([]);
+          }
+        }
       }
     } catch (requestError) {
       setError("Unable to reach the API. Check the backend server.");
@@ -107,6 +140,12 @@ export default function HomePage() {
     return [48.8566, 2.3522] as [number, number];
   }, [routeData]);
 
+
+  const fallbackPolyline = routeData.map((point) => [point.lat, point.lng]) as [
+    number,
+    number
+  ][];
+  const polyline = routePath.length > 0 ? routePath : fallbackPolyline;
 
   return (
     <section className="stack">
@@ -142,7 +181,7 @@ export default function HomePage() {
       <div className="panel stack">
         <h2>Route map</h2>
         <div className="map">
-          <RouteMap center={mapCenter} points={routeData} />
+          <RouteMap center={mapCenter} points={routeData} polyline={polyline} />
         </div>
         {routeData.length === 0 ? (
           <p className="muted">Add coordinates to see the route map.</p>

@@ -8,6 +8,7 @@ type RoutePoint = { id: string; label: string; lat: number; lng: number };
 type RouteMapProps = {
   center: [number, number];
   points: RoutePoint[];
+  polyline: [number, number][];
 };
 
 L.Icon.Default.mergeOptions({
@@ -16,12 +17,7 @@ L.Icon.Default.mergeOptions({
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png"
 });
 
-export default function RouteMap({ center, points }: RouteMapProps) {
-  const polyline = points.map((point) => [point.lat, point.lng]) as [
-    number,
-    number
-  ][];
-
+export default function RouteMap({ center, points, polyline }: RouteMapProps) {
   return (
     <MapContainer center={center} zoom={12} scrollWheelZoom={false}>
       <TileLayer
