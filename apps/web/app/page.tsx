@@ -243,11 +243,16 @@ export default function HomePage() {
           <ol className="route-list">
             {routeData.map((point) => (
               <li key={point.id}>
-                <strong>{point.order}.</strong> {point.label} — {point.timeLabel}
+                <div className="route-row">
+                  <span className="route-order">{point.order}</span>
+                  <div>
+                    <div className="route-name">{point.label}</div>
+                    <div className="route-meta">ETA {point.timeLabel}</div>
+                  </div>
+                </div>
                 {point.travelMinutesFromPrevious != null ? (
-                  <span className="muted">
-                    {" "}
-                    (travel {point.travelMinutesFromPrevious} min)
+                  <span className="travel-badge">
+                    {point.travelMinutesFromPrevious} min drive
                   </span>
                 ) : null}
               </li>
