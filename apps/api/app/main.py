@@ -1,6 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
-from app.services.optimizer import OptimizationRequest, OptimizationResult
+from app.services.optimizer import OptimizationRequest, OptimizationResult, optimize_visits
 
 app = FastAPI(title="Nurse Automation API")
 
@@ -12,13 +12,7 @@ def health_check() -> dict:
 
 @app.post("/optimize", response_model=OptimizationResult)
 def optimize_routes(payload: OptimizationRequest) -> OptimizationResult:
-    return OptimizationResult(
-        routes=[
-            {
-                "nurse_id": "nurse-1",
-                "stops": payload.visits,
-                "total_minutes": 0
-            }
-        ],
-        unassigned=[]
-    )
+    try:
+        return optimize_visits(payload.visits)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
