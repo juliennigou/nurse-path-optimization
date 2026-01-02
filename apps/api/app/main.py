@@ -31,7 +31,7 @@ async def optimize_routes(payload: OptimizationRequest) -> OptimizationResult:
     provider_name = os.getenv("TRAFFIC_PROVIDER", "tomtom")
     api_key = os.getenv("TRAFFIC_API_KEY")
     if api_key:
-        api_key = api_key.strip()
+        api_key = api_key.strip().strip("'").strip('"')
     provider_name = provider_name.strip().lower()
     if not api_key and provider_name == "tomtom":
         api_key = os.getenv("TOMTOM_API_KEY")
