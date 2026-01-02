@@ -55,6 +55,7 @@ export default function HomePage() {
     JSON.stringify(defaultPayload, null, 2)
   );
   const [result, setResult] = useState<string>("");
+  const [debug, setDebug] = useState<string>("");
   const [routeData, setRouteData] = useState<RoutePoint[]>([]);
   const [routePath, setRoutePath] = useState<[number, number][]>([]);
   const [routeError, setRouteError] = useState<string>("");
@@ -68,6 +69,7 @@ export default function HomePage() {
     event.preventDefault();
     setError("");
     setResult("");
+    setDebug("");
     setRouteData([]);
     setRoutePath([]);
     setRouteError("");
@@ -92,6 +94,7 @@ export default function HomePage() {
         setError(body.detail ?? "Optimization failed.");
       } else {
         setResult(JSON.stringify(body, null, 2));
+        setDebug(JSON.stringify({ optimize: body }, null, 2));
         const points = (body.routes?.[0]?.stops ?? []).map(
           (stop: any, index: number): RoutePoint | null => {
             const visit = stop.visit ?? stop;
@@ -132,13 +135,23 @@ export default function HomePage() {
                 }))
               })
             });
+            const routeBody = await routeResponse.json();
+            setDebug((prev) => {
+              if (!prev) {
+                return JSON.stringify({ route: routeBody }, null, 2);
+              }
+              try {
+                const parsed = JSON.parse(prev);
+                return JSON.stringify({ ...parsed, route: routeBody }, null, 2);
+              } catch {
+                return JSON.stringify({ route: routeBody }, null, 2);
+              }
+            });
             if (routeResponse.ok) {
-              const routeBody = await routeResponse.json();
               if (Array.isArray(routeBody.path)) {
                 setRoutePath(routeBody.path);
               }
             } else {
-              const routeBody = await routeResponse.json();
               setRouteError(routeBody.detail ?? "Routing provider unavailable.");
             }
           } catch {
@@ -229,6 +242,10 @@ export default function HomePage() {
           <code>TRAFFIC_API_KEY</code> in the backend to enable traffic-aware
           travel times.
         </p>
+      </div>
+      <div className="panel stack">
+        <h2>Debug details</h2>
+        {debug ? <pre>{debug}</pre> : <p className="muted">Run optimization to see debug output.</p>}
       </div>
     </section>
   );
