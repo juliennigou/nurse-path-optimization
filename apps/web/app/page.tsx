@@ -1,27 +1,109 @@
-const features = [
-  "Plan nurse routes",
-  "Respect time windows",
-  "Balance workloads",
-  "Track optimization results"
-];
+"use client";
+
+import { useState } from "react";
+
+const defaultPayload = {
+  visits: [
+    {
+      id: "visit-1",
+      patient_name: "Alex Martin",
+      address: "12 Rue de Rivoli, Paris",
+      service_minutes: 60,
+      time_window: "morning"
+    },
+    {
+      id: "visit-2",
+      patient_name: "Sam Lee",
+      address: "5 Avenue Anatole, Paris",
+      service_minutes: 45,
+      time_window: "fixed",
+      window_start: 14 * 60,
+      window_end: 15 * 60
+    }
+  ]
+};
 
 export default function HomePage() {
+  const [payload, setPayload] = useState(
+    JSON.stringify(defaultPayload, null, 2)
+  );
+  const [result, setResult] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState(false);
+
+  const apiBaseUrl =
+    process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setResult("");
+
+    let parsedPayload: unknown;
+    try {
+      parsedPayload = JSON.parse(payload);
+    } catch (parseError) {
+      setError("Payload must be valid JSON.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${apiBaseUrl}/optimize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsedPayload)
+      });
+      const body = await response.json();
+      if (!response.ok) {
+        setError(body.detail ?? "Optimization failed.");
+      } else {
+        setResult(JSON.stringify(body, null, 2));
+      }
+    } catch (requestError) {
+      setError("Unable to reach the API. Check the backend server.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <section className="stack">
       <div>
         <p className="eyebrow">Operations Console</p>
         <h1>Nurse Automation Planner</h1>
         <p className="subtitle">
-          Coordinate visits, travel time, and constraints from one dashboard.
+          Paste visit data, optimize schedules, and inspect the planned routes.
         </p>
       </div>
+      <form className="panel stack" onSubmit={handleSubmit}>
+        <div className="stack-sm">
+          <label htmlFor="payload">Optimization payload (JSON)</label>
+          <textarea
+            id="payload"
+            name="payload"
+            value={payload}
+            onChange={(event) => setPayload(event.target.value)}
+            rows={14}
+          />
+        </div>
+        <button type="submit" disabled={loading}>
+          {loading ? "Optimizing..." : "Run optimization"}
+        </button>
+        {error ? <p className="error">{error}</p> : null}
+        {result ? (
+          <div className="result">
+            <h2>Optimization result</h2>
+            <pre>{result}</pre>
+          </div>
+        ) : null}
+      </form>
       <div className="panel">
-        <h2>Next steps</h2>
-        <ul>
-          {features.map((feature) => (
-            <li key={feature}>{feature}</li>
-          ))}
-        </ul>
+        <h2>API connection</h2>
+        <p>
+          Backend target: <strong>{apiBaseUrl}</strong>. Set
+          <code>NEXT_PUBLIC_API_BASE_URL</code> to point to another server.
+        </p>
       </div>
     </section>
   );
