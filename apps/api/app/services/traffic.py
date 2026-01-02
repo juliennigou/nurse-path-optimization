@@ -44,7 +44,7 @@ async def tomtom_travel_time_minutes(
 
     data = await fetch_json(
         url,
-        params={"traffic": "true", "routeType": "fastest", "key": api_key}
+        params={"traffic": "true", "key": api_key}
     )
     travel_seconds = data["routes"][0]["summary"]["travelTimeInSeconds"]
     return math.ceil(travel_seconds / 60)
@@ -83,6 +83,10 @@ async def fetch_json(url: str, params: dict[str, str]) -> dict:
         try:
             response.raise_for_status()
         except httpx.HTTPStatusError as error:
+            if error.response.status_code == 403:
+                raise RuntimeError(
+                    "traffic provider error: 403 forbidden (check key scope or referrer/IP restrictions)"
+                ) from error
             raise RuntimeError(
                 f"traffic provider error: {error.response.status_code} {error.response.text}"
             ) from error
