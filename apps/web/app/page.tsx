@@ -225,8 +225,9 @@ export default function HomePage() {
           <code>NEXT_PUBLIC_API_BASE_URL</code> to point to another server.
         </p>
         <p className="muted">
-          Add <code>TOMTOM_API_KEY</code> in your backend environment to enable
-          traffic-aware travel times.
+          Set <code>TRAFFIC_PROVIDER</code> (tomtom | google) and
+          <code>TRAFFIC_API_KEY</code> in the backend to enable traffic-aware
+          travel times.
         </p>
       </div>
     </section>

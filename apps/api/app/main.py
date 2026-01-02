@@ -6,7 +6,7 @@ import os
 
 from app.services.optimizer import OptimizationRequest, OptimizationResult, optimize_visits
 from app.services.routing import RouteRequest, RouteResponse, fetch_route
-from app.services.traffic import travel_time_minutes
+from app.services.traffic import build_traffic_provider
 
 load_dotenv()
 
@@ -28,16 +28,11 @@ def health_check() -> dict:
 
 @app.post("/optimize", response_model=OptimizationResult)
 async def optimize_routes(payload: OptimizationRequest) -> OptimizationResult:
-    api_key = os.getenv("TOMTOM_API_KEY")
+    api_key = os.getenv("TRAFFIC_API_KEY")
+    provider_name = os.getenv("TRAFFIC_PROVIDER", "tomtom")
     try:
-        if api_key:
-            return await optimize_visits(
-                payload.visits,
-                lambda origin, destination: travel_time_minutes(
-                    origin, destination, api_key
-                )
-            )
-        return await optimize_visits(payload.visits)
+        provider = build_traffic_provider(provider_name, api_key)
+        return await optimize_visits(payload.visits, provider)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
     except RuntimeError as error:
