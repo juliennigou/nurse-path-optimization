@@ -1,8 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { MapContainer, Marker, Polyline, Popup, TileLayer } from "react-leaflet";
-import L from "leaflet";
 
 const defaultPayload = {
   visits: [
@@ -30,6 +29,10 @@ const defaultPayload = {
 };
 
 type RoutePoint = { id: string; label: string; lat: number; lng: number };
+
+const RouteMap = dynamic(() => import("./components/route-map"), {
+  ssr: false
+});
 
 export default function HomePage() {
   const [payload, setPayload] = useState(
@@ -104,10 +107,6 @@ export default function HomePage() {
     return [48.8566, 2.3522] as [number, number];
   }, [routeData]);
 
-  const polyline = routeData.map((point) => [point.lat, point.lng]) as [
-    number,
-    number
-  ][];
 
   return (
     <section className="stack">
@@ -143,23 +142,7 @@ export default function HomePage() {
       <div className="panel stack">
         <h2>Route map</h2>
         <div className="map">
-          <MapContainer center={mapCenter} zoom={12} scrollWheelZoom={false}>
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            {routeData.map((point) => (
-              <Marker
-                key={point.id}
-                position={[point.lat, point.lng]}
-              >
-                <Popup>{point.label}</Popup>
-              </Marker>
-            ))}
-            {polyline.length > 1 ? (
-              <Polyline positions={polyline} color="#3f5efb" />
-            ) : null}
-          </MapContainer>
+          <RouteMap center={mapCenter} points={routeData} />
         </div>
         {routeData.length === 0 ? (
           <p className="muted">Add coordinates to see the route map.</p>
@@ -175,9 +158,3 @@ export default function HomePage() {
     </section>
   );
 }
-
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png"
-});
