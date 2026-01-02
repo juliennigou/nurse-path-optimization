@@ -37,7 +37,14 @@ const defaultPayload = {
   ]
 };
 
-type RoutePoint = { id: string; label: string; lat: number; lng: number };
+type RoutePoint = {
+  id: string;
+  label: string;
+  lat: number;
+  lng: number;
+  order: number;
+  timeLabel: string;
+};
 
 const RouteMap = dynamic(() => import("./components/route-map"), {
   ssr: false
@@ -86,18 +93,26 @@ export default function HomePage() {
       } else {
         setResult(JSON.stringify(body, null, 2));
         const points = (body.routes?.[0]?.stops ?? []).map(
-          (stop: any): RoutePoint | null => {
+          (stop: any, index: number): RoutePoint | null => {
             const visit = stop.visit ?? stop;
             const lat = visit.latitude ?? visit.lat;
             const lng = visit.longitude ?? visit.lng;
             if (typeof lat !== "number" || typeof lng !== "number") {
               return null;
             }
+            const startMinute =
+              typeof stop.start_minute === "number" ? stop.start_minute : null;
+            const timeLabel =
+              startMinute !== null
+                ? formatMinute(startMinute)
+                : "Time TBD";
             return {
               id: visit.id ?? "unknown",
               label: visit.patient_name ?? "Visit",
               lat,
-              lng
+              lng,
+              order: index + 1,
+              timeLabel
             };
           }
         );
@@ -193,6 +208,15 @@ export default function HomePage() {
           <p className="muted">Add coordinates to see the route map.</p>
         ) : null}
         {routeError ? <p className="error">{routeError}</p> : null}
+        {routeData.length > 0 ? (
+          <ol className="route-list">
+            {routeData.map((point) => (
+              <li key={point.id}>
+                <strong>{point.order}.</strong> {point.label} — {point.timeLabel}
+              </li>
+            ))}
+          </ol>
+        ) : null}
       </div>
       <div className="panel">
         <h2>API connection</h2>
@@ -203,4 +227,10 @@ export default function HomePage() {
       </div>
     </section>
   );
+}
+
+function formatMinute(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }

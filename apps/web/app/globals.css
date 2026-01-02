@@ -90,6 +90,26 @@ h1 {
   color: #6b6b7a;
 }
 
+.marker-label {
+  background: #3f5efb;
+  color: #ffffff;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.route-list {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  padding: 0;
+}
+
 label {
   font-weight: 600;
 }

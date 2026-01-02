@@ -3,7 +3,14 @@
 import { MapContainer, Marker, Polyline, Popup, TileLayer } from "react-leaflet";
 import L from "leaflet";
 
-type RoutePoint = { id: string; label: string; lat: number; lng: number };
+type RoutePoint = {
+  id: string;
+  label: string;
+  lat: number;
+  lng: number;
+  order: number;
+  timeLabel: string;
+};
 
 type RouteMapProps = {
   center: [number, number];
@@ -25,8 +32,19 @@ export default function RouteMap({ center, points, polyline }: RouteMapProps) {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       {points.map((point) => (
-        <Marker key={point.id} position={[point.lat, point.lng]}>
-          <Popup>{point.label}</Popup>
+        <Marker
+          key={point.id}
+          position={[point.lat, point.lng]}
+          icon={L.divIcon({
+            className: "",
+            html: `<div class="marker-label">${point.order}</div>`
+          })}
+        >
+          <Popup>
+            {point.label}
+            <br />
+            {point.timeLabel}
+          </Popup>
         </Marker>
       ))}
       {polyline.length > 1 ? (
