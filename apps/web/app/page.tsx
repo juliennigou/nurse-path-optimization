@@ -251,7 +251,7 @@ export default function HomePage() {
                   </div>
                 </div>
                 {point.travelMinutesFromPrevious != null ? (
-                  <span className="travel-badge">
+                  <span className="badge badge-secondary">
                     {point.travelMinutesFromPrevious} min drive
                   </span>
                 ) : null}

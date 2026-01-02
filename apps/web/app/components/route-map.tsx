@@ -62,7 +62,7 @@ export default function RouteMap({ center, points, polyline }: RouteMapProps) {
             icon={L.divIcon({
               className: "leg-marker",
               iconSize: [0, 0],
-              html: `<div class="leg-label">${point.travelMinutesFromPrevious} min</div>`
+              html: `<div class="leg-label badge badge-secondary">${point.travelMinutesFromPrevious} min</div>`
             })}
             interactive={false}
           />
