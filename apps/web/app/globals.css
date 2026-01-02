@@ -97,6 +97,37 @@ h1 {
   box-shadow: 0 8px 20px rgba(31, 31, 46, 0.08);
 }
 
+.tabs {
+  display: grid;
+  gap: 16px;
+}
+
+.tabs-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  padding: 6px;
+  border-radius: 999px;
+  border: 1px solid #e3e3ef;
+  box-shadow: 0 6px 16px rgba(31, 31, 46, 0.08);
+}
+
+.tabs-trigger {
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  padding: 8px 16px;
+  font-weight: 600;
+  color: #4a4a59;
+  cursor: pointer;
+}
+
+.tabs-trigger.is-active {
+  background: #3f5efb;
+  color: #ffffff;
+}
+
 .card {
   background: #f7f7fb;
   border-radius: 16px;
@@ -117,7 +148,7 @@ h1 {
 }
 
 .map {
-  height: 360px;
+  height: 520px;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid #e3e3ef;

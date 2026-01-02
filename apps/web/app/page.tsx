@@ -125,6 +125,7 @@ export default function HomePage() {
     JSON.stringify(defaultPayload, null, 2)
   );
   const [sidebarWindow, setSidebarWindow] = useState("morning");
+  const [activeTab, setActiveTab] = useState("map");
   const [routeData, setRouteData] = useState<RoutePoint[]>([]);
   const [routePath, setRoutePath] = useState<[number, number][]>([]);
   const [routeError, setRouteError] = useState<string>("");
@@ -324,57 +325,78 @@ export default function HomePage() {
             Paste visit data, optimize schedules, and inspect the planned routes.
           </p>
         </div>
-        <form className="panel stack" onSubmit={handleSubmit}>
-          <div className="stack-sm">
-            <label htmlFor="payload">Optimization payload (JSON)</label>
-            <textarea
-              id="payload"
-              name="payload"
-              value={payload}
-              onChange={(event) => setPayload(event.target.value)}
-              rows={14}
-            />
+        <div className="tabs">
+          <div className="tabs-list">
+            <button
+              className={`tabs-trigger ${activeTab === "map" ? "is-active" : ""}`}
+              type="button"
+              onClick={() => setActiveTab("map")}
+            >
+              Route map
+            </button>
+            <button
+              className={`tabs-trigger ${activeTab === "payload" ? "is-active" : ""}`}
+              type="button"
+              onClick={() => setActiveTab("payload")}
+            >
+              Optimization payload
+            </button>
           </div>
-          <button type="submit" disabled={loading}>
-            {loading ? "Optimizing..." : "Run optimization"}
-          </button>
-          {error ? <p className="error">{error}</p> : null}
-        </form>
-        <div className="panel stack">
-          <h2>Route map</h2>
-          <div className="map">
-            <RouteMap center={mapCenter} points={routeData} polyline={polyline} />
-          </div>
-          {trafficStatus ? (
-            <p className="muted">
-              Traffic: {trafficStatus}
-              {trafficProvider ? ` (${trafficProvider})` : ""}
-            </p>
-          ) : null}
-          {routeData.length === 0 ? (
-            <p className="muted">Add coordinates to see the route map.</p>
-          ) : null}
-          {routeError ? <p className="error">{routeError}</p> : null}
-          {routeData.length > 0 ? (
-            <ol className="route-list">
-              {routeData.map((point) => (
-                <li key={point.id}>
-                  <div className="route-row">
-                    <span className="route-order">{point.order}</span>
-                    <div>
-                      <div className="route-name">{point.label}</div>
-                      <div className="route-meta">ETA {point.timeLabel}</div>
-                    </div>
-                  </div>
-                  {point.travelMinutesFromPrevious != null ? (
-                    <span className="badge badge-secondary">
-                      {point.travelMinutesFromPrevious} min drive
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ol>
-          ) : null}
+          {activeTab === "map" ? (
+            <div className="panel stack">
+              <h2>Route map</h2>
+              <div className="map">
+                <RouteMap center={mapCenter} points={routeData} polyline={polyline} />
+              </div>
+              {trafficStatus ? (
+                <p className="muted">
+                  Traffic: {trafficStatus}
+                  {trafficProvider ? ` (${trafficProvider})` : ""}
+                </p>
+              ) : null}
+              {routeData.length === 0 ? (
+                <p className="muted">Add coordinates to see the route map.</p>
+              ) : null}
+              {routeError ? <p className="error">{routeError}</p> : null}
+              {routeData.length > 0 ? (
+                <ol className="route-list">
+                  {routeData.map((point) => (
+                    <li key={point.id}>
+                      <div className="route-row">
+                        <span className="route-order">{point.order}</span>
+                        <div>
+                          <div className="route-name">{point.label}</div>
+                          <div className="route-meta">ETA {point.timeLabel}</div>
+                        </div>
+                      </div>
+                      {point.travelMinutesFromPrevious != null ? (
+                        <span className="badge badge-secondary">
+                          {point.travelMinutesFromPrevious} min drive
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+            </div>
+          ) : (
+            <form className="panel stack" onSubmit={handleSubmit}>
+              <div className="stack-sm">
+                <label htmlFor="payload">Optimization payload (JSON)</label>
+                <textarea
+                  id="payload"
+                  name="payload"
+                  value={payload}
+                  onChange={(event) => setPayload(event.target.value)}
+                  rows={14}
+                />
+              </div>
+              <button type="submit" disabled={loading}>
+                {loading ? "Optimizing..." : "Run optimization"}
+              </button>
+              {error ? <p className="error">{error}</p> : null}
+            </form>
+          )}
         </div>
         <div className="panel">
           <h2>API connection</h2>
