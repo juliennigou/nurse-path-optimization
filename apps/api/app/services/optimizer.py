@@ -31,6 +31,7 @@ class ScheduledVisit(BaseModel):
     visit: Visit
     start_minute: int
     end_minute: int
+    travel_minutes_from_previous: int | None = None
 
 
 class Route(BaseModel):
@@ -70,13 +71,16 @@ async def optimize_visits(
     unassigned: list[Visit] = []
     total_travel_minutes = 0
     previous_visit: Visit | None = None
+    travel_minutes_from_previous: int | None = None
 
     for visit in visits:
+        travel_minutes_from_previous = None
         if previous_visit and travel_time_provider:
             travel_minutes = await travel_time_provider(previous_visit, visit)
             if travel_minutes is not None:
                 current_time += travel_minutes
                 total_travel_minutes += travel_minutes
+                travel_minutes_from_previous = travel_minutes
         window = resolve_window(visit)
         start_time = current_time
         if window:
@@ -87,7 +91,12 @@ async def optimize_visits(
 
         end_time = start_time + visit.service_minutes
         scheduled.append(
-            ScheduledVisit(visit=visit, start_minute=start_time, end_minute=end_time)
+            ScheduledVisit(
+                visit=visit,
+                start_minute=start_time,
+                end_minute=end_time,
+                travel_minutes_from_previous=travel_minutes_from_previous
+            )
         )
         current_time = end_time
         previous_visit = visit

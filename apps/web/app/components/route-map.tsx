@@ -10,6 +10,7 @@ type RoutePoint = {
   lng: number;
   order: number;
   timeLabel: string;
+  travelMinutesFromPrevious: number | null;
 };
 
 type RouteMapProps = {
@@ -47,6 +48,25 @@ export default function RouteMap({ center, points, polyline }: RouteMapProps) {
           </Popup>
         </Marker>
       ))}
+      {points.slice(1).map((point, index) => {
+        const previous = points[index];
+        if (!previous || point.travelMinutesFromPrevious == null) {
+          return null;
+        }
+        const midLat = (previous.lat + point.lat) / 2;
+        const midLng = (previous.lng + point.lng) / 2;
+        return (
+          <Marker
+            key={`leg-${point.id}`}
+            position={[midLat, midLng]}
+            icon={L.divIcon({
+              className: "",
+              html: `<div class="leg-label">${point.travelMinutesFromPrevious} min</div>`
+            })}
+            interactive={false}
+          />
+        );
+      })}
       {polyline.length > 1 ? (
         <Polyline positions={polyline} color="#3f5efb" />
       ) : null}

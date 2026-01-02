@@ -44,6 +44,7 @@ type RoutePoint = {
   lng: number;
   order: number;
   timeLabel: string;
+  travelMinutesFromPrevious: number | null;
 };
 
 const RouteMap = dynamic(() => import("./components/route-map"), {
@@ -109,13 +110,18 @@ export default function HomePage() {
               startMinute !== null
                 ? formatMinute(startMinute)
                 : "Time TBD";
+            const travelMinutesFromPrevious =
+              typeof stop.travel_minutes_from_previous === "number"
+                ? stop.travel_minutes_from_previous
+                : null;
             return {
               id: visit.id ?? "unknown",
               label: visit.patient_name ?? "Visit",
               lat,
               lng,
               order: index + 1,
-              timeLabel
+              timeLabel,
+              travelMinutesFromPrevious
             };
           }
         );
@@ -226,6 +232,12 @@ export default function HomePage() {
             {routeData.map((point) => (
               <li key={point.id}>
                 <strong>{point.order}.</strong> {point.label} — {point.timeLabel}
+                {point.travelMinutesFromPrevious != null ? (
+                  <span className="muted">
+                    {" "}
+                    (travel {point.travelMinutesFromPrevious} min)
+                  </span>
+                ) : null}
               </li>
             ))}
           </ol>
