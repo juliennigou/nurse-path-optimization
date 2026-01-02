@@ -181,7 +181,11 @@ export default function HomePage() {
 
   const mapCenter = useMemo(() => {
     if (routeData.length > 0) {
-      return [routeData[0].lat, routeData[0].lng] as [number, number];
+      const averageLat =
+        routeData.reduce((sum, point) => sum + point.lat, 0) / routeData.length;
+      const averageLng =
+        routeData.reduce((sum, point) => sum + point.lng, 0) / routeData.length;
+      return [averageLat, averageLng] as [number, number];
     }
     return [48.8566, 2.3522] as [number, number];
   }, [routeData]);

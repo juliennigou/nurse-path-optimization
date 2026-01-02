@@ -1,6 +1,7 @@
 "use client";
 
-import { MapContainer, Marker, Polyline, Popup, TileLayer } from "react-leaflet";
+import { useEffect } from "react";
+import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 
 type RoutePoint = {
@@ -25,9 +26,24 @@ L.Icon.Default.mergeOptions({
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png"
 });
 
+function MapAutoFit({ points }: { points: RoutePoint[] }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (points.length === 0) {
+      return;
+    }
+    const bounds = L.latLngBounds(points.map((point) => [point.lat, point.lng]));
+    map.fitBounds(bounds.pad(0.2));
+  }, [map, points]);
+
+  return null;
+}
+
 export default function RouteMap({ center, points, polyline }: RouteMapProps) {
   return (
     <MapContainer center={center} zoom={12} scrollWheelZoom={false}>
+      <MapAutoFit points={points} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
