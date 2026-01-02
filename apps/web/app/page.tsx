@@ -198,89 +198,153 @@ export default function HomePage() {
   const polyline = routePath.length > 0 ? routePath : fallbackPolyline;
 
   return (
-    <section className="stack">
-      <div>
-        <p className="eyebrow">Operations Console</p>
-        <h1>Nurse Automation Planner</h1>
-        <p className="subtitle">
-          Paste visit data, optimize schedules, and inspect the planned routes.
-        </p>
-      </div>
-      <form className="panel stack" onSubmit={handleSubmit}>
-        <div className="stack-sm">
-          <label htmlFor="payload">Optimization payload (JSON)</label>
-          <textarea
-            id="payload"
-            name="payload"
-            value={payload}
-            onChange={(event) => setPayload(event.target.value)}
-            rows={14}
-          />
-        </div>
-        <button type="submit" disabled={loading}>
-          {loading ? "Optimizing..." : "Run optimization"}
-        </button>
-        {error ? <p className="error">{error}</p> : null}
-        {result ? (
-          <div className="result">
-            <h2>Optimization result</h2>
-            <pre>{result}</pre>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="sidebar-header">
+          <div>
+            <p className="eyebrow">Nurse Ops</p>
+            <h2>Create a nursing route</h2>
           </div>
-        ) : null}
-      </form>
-      <div className="panel stack">
-        <h2>Route map</h2>
-        <div className="map">
-          <RouteMap center={mapCenter} points={routeData} polyline={polyline} />
+          <span className="badge">Draft</span>
         </div>
-        {trafficStatus ? (
-          <p className="muted">
-            Traffic: {trafficStatus}
-            {trafficProvider ? ` (${trafficProvider})` : ""}
-          </p>
-        ) : null}
-        {routeData.length === 0 ? (
-          <p className="muted">Add coordinates to see the route map.</p>
-        ) : null}
-        {routeError ? <p className="error">{routeError}</p> : null}
-        {routeData.length > 0 ? (
-          <ol className="route-list">
-            {routeData.map((point) => (
-              <li key={point.id}>
-                <div className="route-row">
-                  <span className="route-order">{point.order}</span>
-                  <div>
-                    <div className="route-name">{point.label}</div>
-                    <div className="route-meta">ETA {point.timeLabel}</div>
-                  </div>
-                </div>
-                {point.travelMinutesFromPrevious != null ? (
-                  <span className="badge badge-secondary">
-                    {point.travelMinutesFromPrevious} min drive
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        ) : null}
-      </div>
-      <div className="panel">
-        <h2>API connection</h2>
-        <p>
-          Backend target: <strong>{apiBaseUrl}</strong>. Set
-          <code>NEXT_PUBLIC_API_BASE_URL</code> to point to another server.
-        </p>
+        <div className="card stack-sm">
+          <h3>Patient details</h3>
+          <div className="field">
+            <label htmlFor="patient-name">Patient name</label>
+            <input id="patient-name" placeholder="e.g., Alex Martin" />
+          </div>
+          <div className="field">
+            <label htmlFor="patient-address">Address</label>
+            <input id="patient-address" placeholder="12 Rue de Rivoli, Paris" />
+          </div>
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="patient-lat">Latitude</label>
+              <input id="patient-lat" placeholder="48.8556" />
+            </div>
+            <div className="field">
+              <label htmlFor="patient-lng">Longitude</label>
+              <input id="patient-lng" placeholder="2.3609" />
+            </div>
+          </div>
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="patient-service">Service (min)</label>
+              <input id="patient-service" placeholder="45" />
+            </div>
+            <div className="field">
+              <label htmlFor="patient-window">Time window</label>
+              <select id="patient-window" defaultValue="morning">
+                <option value="morning">Morning</option>
+                <option value="afternoon">Afternoon</option>
+                <option value="fixed">Fixed</option>
+              </select>
+            </div>
+          </div>
+          <button className="btn-outline" type="button">
+            Add patient
+          </button>
+        </div>
+        <div className="card stack-sm">
+          <h3>Route actions</h3>
+          <button type="button">Run optimization</button>
+          <button className="btn-outline" type="button">
+            Save draft
+          </button>
+        </div>
         <p className="muted">
-          Set <code>TRAFFIC_PROVIDER</code> (tomtom | google) and
-          <code>TRAFFIC_API_KEY</code> in the backend to enable traffic-aware
-          travel times.
+          Sidebar will evolve with nurse availability, priorities, and shift
+          settings.
         </p>
-      </div>
-      <div className="panel stack">
-        <h2>Debug details</h2>
-        {debug ? <pre>{debug}</pre> : <p className="muted">Run optimization to see debug output.</p>}
-      </div>
-    </section>
+      </aside>
+      <main className="main-content stack">
+        <div>
+          <p className="eyebrow">Operations Console</p>
+          <h1>Nurse Automation Planner</h1>
+          <p className="subtitle">
+            Paste visit data, optimize schedules, and inspect the planned routes.
+          </p>
+        </div>
+        <form className="panel stack" onSubmit={handleSubmit}>
+          <div className="stack-sm">
+            <label htmlFor="payload">Optimization payload (JSON)</label>
+            <textarea
+              id="payload"
+              name="payload"
+              value={payload}
+              onChange={(event) => setPayload(event.target.value)}
+              rows={14}
+            />
+          </div>
+          <button type="submit" disabled={loading}>
+            {loading ? "Optimizing..." : "Run optimization"}
+          </button>
+          {error ? <p className="error">{error}</p> : null}
+          {result ? (
+            <div className="result">
+              <h2>Optimization result</h2>
+              <pre>{result}</pre>
+            </div>
+          ) : null}
+        </form>
+        <div className="panel stack">
+          <h2>Route map</h2>
+          <div className="map">
+            <RouteMap center={mapCenter} points={routeData} polyline={polyline} />
+          </div>
+          {trafficStatus ? (
+            <p className="muted">
+              Traffic: {trafficStatus}
+              {trafficProvider ? ` (${trafficProvider})` : ""}
+            </p>
+          ) : null}
+          {routeData.length === 0 ? (
+            <p className="muted">Add coordinates to see the route map.</p>
+          ) : null}
+          {routeError ? <p className="error">{routeError}</p> : null}
+          {routeData.length > 0 ? (
+            <ol className="route-list">
+              {routeData.map((point) => (
+                <li key={point.id}>
+                  <div className="route-row">
+                    <span className="route-order">{point.order}</span>
+                    <div>
+                      <div className="route-name">{point.label}</div>
+                      <div className="route-meta">ETA {point.timeLabel}</div>
+                    </div>
+                  </div>
+                  {point.travelMinutesFromPrevious != null ? (
+                    <span className="badge badge-secondary">
+                      {point.travelMinutesFromPrevious} min drive
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </div>
+        <div className="panel">
+          <h2>API connection</h2>
+          <p>
+            Backend target: <strong>{apiBaseUrl}</strong>. Set
+            <code>NEXT_PUBLIC_API_BASE_URL</code> to point to another server.
+          </p>
+          <p className="muted">
+            Set <code>TRAFFIC_PROVIDER</code> (tomtom | google) and
+            <code>TRAFFIC_API_KEY</code> in the backend to enable traffic-aware
+            travel times.
+          </p>
+        </div>
+        <div className="panel stack">
+          <h2>Debug details</h2>
+          {debug ? (
+            <pre>{debug}</pre>
+          ) : (
+            <p className="muted">Run optimization to see debug output.</p>
+          )}
+        </div>
+      </main>
+    </div>
   );
 }
 

@@ -13,7 +13,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <main className="container">{children}</main>
+        <main className="container app-layout">{children}</main>
       </body>
     </html>
   );
