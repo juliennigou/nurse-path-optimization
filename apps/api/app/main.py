@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 
 import os
 
@@ -8,7 +8,7 @@ from app.services.optimizer import OptimizationRequest, OptimizationResult, opti
 from app.services.routing import RouteRequest, RouteResponse, fetch_route
 from app.services.traffic import build_traffic_provider
 
-load_dotenv()
+load_dotenv(find_dotenv())
 
 app = FastAPI(title="Nurse Automation API")
 
@@ -28,8 +28,12 @@ def health_check() -> dict:
 
 @app.post("/optimize", response_model=OptimizationResult)
 async def optimize_routes(payload: OptimizationRequest) -> OptimizationResult:
-    api_key = os.getenv("TRAFFIC_API_KEY")
     provider_name = os.getenv("TRAFFIC_PROVIDER", "tomtom")
+    api_key = os.getenv("TRAFFIC_API_KEY")
+    if not api_key and provider_name.lower() == "tomtom":
+        api_key = os.getenv("TOMTOM_API_KEY")
+    if not api_key and provider_name.lower() == "google":
+        api_key = os.getenv("GOOGLE_MAPS_API_KEY") or os.getenv("GOOGLE_API_KEY")
     try:
         provider = build_traffic_provider(provider_name, api_key)
         return await optimize_visits(payload.visits, provider)
